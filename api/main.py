@@ -1,30 +1,34 @@
-﻿from fastapi import FastAPI
-from fastapi.middleware.cors import CORSMiddleware
-from .routers import auth
-from .core.config import settings
+from fastapi import FastAPI
+
+from utils.risk import assess_risk
+
+from .schemas import RiskRequest, RiskResponse
 
 app = FastAPI(
-    title=settings.APP_NAME,
-    description="API for Assam Flood Prediction System",
-    version="1.0.0"
+    title="Flood Early-Warning Prototype API",
+    description=(
+        "Prototype API for the flood early-warning demo. "
+        "It evaluates readings sent by the caller; it has no live data feed."
+    ),
+    version="2.0.0",
 )
 
-# CORS middleware
-app.add_middleware(
-    CORSMiddleware,
-    allow_origins=["*"],
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-# Include routers
-app.include_router(auth.router, prefix="/api/auth", tags=["Authentication"])
 
 @app.get("/")
-async def root():
+def root():
     return {
-        "message": "Welcome to Assam Flood Prediction API",
+        "name": "Flood Early-Warning Prototype API",
         "status": "operational",
-        "version": "1.0.0"
+        "endpoints": ["/health", "/risk"],
     }
+
+
+@app.get("/health")
+def health():
+    return {"status": "healthy"}
+
+
+@app.post("/risk", response_model=RiskResponse)
+def risk(request: RiskRequest):
+    level = assess_risk(request.distances_cm, request.threshold)
+    return RiskResponse(level=level, threshold=request.threshold)
