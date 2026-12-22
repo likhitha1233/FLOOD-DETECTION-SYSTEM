@@ -1,3 +1,5 @@
+"""Untrained reference implementation. Not used by the app. Needs TensorFlow (not in requirements.txt)."""
+
 import os
 import numpy as np
 import pandas as pd
